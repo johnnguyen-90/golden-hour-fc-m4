@@ -2,7 +2,7 @@
 // banners, the striped pitch, its markings and both goals.
 // One job: paint everything that does not move, in the light of the act.
 
-import { PITCH, GOAL_W, GOAL_DEPTH, CENTER, VIEW_W } from './config.js';
+import { PITCH, GOAL_W, GOAL_DEPTH, CENTER, VIEW_W, VIEW_H } from './config.js';
 import { makeRng } from './random.js';
 
 // The crowd is generated once from a fixed seed: the same faces every frame.
@@ -23,6 +23,26 @@ const crowd = [];
       });
     }
   }
+}
+
+// The painted plates: one hand-painted backdrop per act, all four in the
+// same impasto gouache material, band-mapped onto this ground's exact
+// layout (sky, crowd, banners, grass) so the painted pitch and the played
+// pitch are the same rectangle. They live in game/assets/ as plain image
+// files. While a plate is still loading — or if it cannot load at all —
+// the procedural painting below stands in for it, so the ground never
+// renders blank.
+const PLATE_SRC = {
+  dawn: 'assets/bg-dawn.jpg',
+  noon: 'assets/bg-noon.jpg',
+  golden: 'assets/bg-golden.jpg',
+  sunset: 'assets/bg-sunset.jpg',
+};
+const plates = {};
+for (const [id, src] of Object.entries(PLATE_SRC)) {
+  const img = new Image();
+  img.onload = () => { plates[id] = img; };
+  img.src = src;
 }
 
 function drawSky(ctx, act, t) {
@@ -166,6 +186,13 @@ export function drawPitch(ctx, act, t, crowdExcited) {
   for (let i = 0; i < 260; i++) {
     ctx.fillRect(PITCH.x + rng() * PITCH.w, PITCH.y + rng() * PITCH.h, 3, 1.6);
   }
+  // The act's painted plate, laid over the procedural ground: the same
+  // layout, but every surface — sky, crowd, banners, grass — carries the
+  // painter's hand instead of a flat fill. The line markings and both
+  // goals are still drawn fresh on top of it below, so the pitch the
+  // match plays on stays exact to the pixel.
+  const plate = plates[act.id];
+  if (plate) ctx.drawImage(plate, 0, 0, VIEW_W, VIEW_H);
   // Line markings.
   ctx.strokeStyle = 'rgba(255,255,255,0.92)';
   ctx.lineWidth = 3;

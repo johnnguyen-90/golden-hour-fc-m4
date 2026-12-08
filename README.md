@@ -48,8 +48,9 @@ Each scene is staged by the game's own code (`?shot=1..4&seed=1`, see
 The game's own source is split into files with one clear job each:
 
 - `game/src/config.js` — canvas, pitch geometry, teams, the four acts of light.
-- `game/src/pitch.js` — the Sunset Cliffs ground: sky, sea, stands, the
-  procedural crowd, banners, markings and both goals.
+- `game/src/pitch.js` — the Sunset Cliffs ground: the hand-painted
+  backdrop plates in `game/assets/` (one per act of light, laid over a
+  procedural fallback painting), the line markings and both goals.
 - `game/src/players.js` — the footballers: movement, stamina and the
   painted figure in its poses (run, kick, celebrate, dive, beaten).
 - `game/src/ball.js` — the ball: dribble, flight, height, goal lines.
