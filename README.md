@@ -50,9 +50,11 @@ The game's own source is split into files with one clear job each:
 - `game/src/config.js` — canvas, pitch geometry, teams, the four acts of light.
 - `game/src/pitch.js` — the Sunset Cliffs ground: the hand-painted
   backdrop plates in `game/assets/` (one per act of light, laid over a
-  procedural fallback painting), the line markings and both goals.
+  procedural fallback painting), the line markings and both goals, and a
+  few individual fans with scarves and flags over the painted crowd.
 - `game/src/players.js` — the footballers: movement, stamina and the
-  painted figure in its poses (run, kick, celebrate, dive, beaten).
+  painted figure in its poses (run, kick, celebrate, dive, beaten),
+  its kit filled with the team's impasto tile from `game/assets/`.
 - `game/src/ball.js` — the ball: dribble, flight, height, goal lines.
 - `game/src/ai.js` — the football brain: pressing, support runs, passing
   lanes, shooting, the keeper.

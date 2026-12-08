@@ -25,6 +25,71 @@ const crowd = [];
   }
 }
 
+// A few individual fans, painted larger than the crowd dots and drawn
+// over the plate: scarves, raised arms and small flags, so the stand reads
+// as people rather than a flat mosaic at thumbnail scale. Fixed seed: the
+// same faces every frame.
+const heroFans = [];
+{
+  const rng = makeRng(4242);
+  const skins = ['#f2c79b', '#c98d5f', '#8a5a33', '#ffd9b0'];
+  const scarves = ['#f6a821', '#12b5a5', '#d94f3d', '#f4f1e6'];
+  for (let i = 0; i < 18; i++) {
+    heroFans.push({
+      x: 52 + i * 66 + rng() * 22,
+      y: 118 + rng() * 30,
+      skin: skins[Math.floor(rng() * skins.length)],
+      scarf: scarves[Math.floor(rng() * scarves.length)],
+      flag: rng() < 0.28,
+      arms: rng(),
+    });
+  }
+}
+
+function drawHeroFans(ctx, t, excited) {
+  for (const f of heroFans) {
+    const bob = Math.sin(t * 2.2 + f.x) * (excited ? 2 : 0.7);
+    // Body: a painted top with a light stripe across it.
+    ctx.fillStyle = f.scarf;
+    ctx.fillRect(f.x - 5, f.y + 5 + bob, 10, 8);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(f.x - 5, f.y + 5 + bob, 10, 2);
+    // Head, with a dark painted outline.
+    ctx.fillStyle = f.skin;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y + bob, 4.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(20,16,8,0.4)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // A small flag on a pole, or raised arms when the crowd is excited.
+    if (f.flag) {
+      ctx.strokeStyle = '#e8e4da';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(f.x + 5, f.y + 6 + bob);
+      ctx.lineTo(f.x + 5, f.y - 12 + bob);
+      ctx.stroke();
+      ctx.fillStyle = f.scarf;
+      ctx.beginPath();
+      ctx.moveTo(f.x + 5, f.y - 12 + bob);
+      ctx.lineTo(f.x + 15, f.y - 9 + bob);
+      ctx.lineTo(f.x + 5, f.y - 6 + bob);
+      ctx.closePath();
+      ctx.fill();
+    } else if (excited && f.arms > 0.6) {
+      ctx.strokeStyle = f.skin;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(f.x - 4, f.y + 6 + bob);
+      ctx.lineTo(f.x - 8, f.y - 4 + bob);
+      ctx.moveTo(f.x + 4, f.y + 6 + bob);
+      ctx.lineTo(f.x + 8, f.y - 4 + bob);
+      ctx.stroke();
+    }
+  }
+}
+
 // The painted plates: one hand-painted backdrop per act, all four in the
 // same impasto gouache material, band-mapped onto this ground's exact
 // layout (sky, crowd, banners, grass) so the painted pitch and the played
@@ -193,6 +258,8 @@ export function drawPitch(ctx, act, t, crowdExcited) {
   // match plays on stays exact to the pixel.
   const plate = plates[act.id];
   if (plate) ctx.drawImage(plate, 0, 0, VIEW_W, VIEW_H);
+  // Individual fans over the painted crowd, so the stand reads as people.
+  drawHeroFans(ctx, t, crowdExcited);
   // Line markings.
   ctx.strokeStyle = 'rgba(255,255,255,0.92)';
   ctx.lineWidth = 3;

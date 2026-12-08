@@ -5,6 +5,19 @@
 import { clamp, dist } from './random.js';
 import { PITCH } from './config.js';
 
+// The painted kits: one impasto gouache tile per team, generated to match
+// the backdrop plates. A torso is filled with its team's tile (a canvas
+// pattern, so every figure samples a different crop of the same paint),
+// over the flat shirt colour — the kit reads as painted cloth, not a flat
+// vector fill. While a tile is still loading the flat colour stands in.
+const KIT_TEX_SRC = { home: 'assets/tex-home.jpg', away: 'assets/tex-away.jpg' };
+const kitTex = {};
+for (const [id, src] of Object.entries(KIT_TEX_SRC)) {
+  const img = new Image();
+  img.onload = () => { kitTex[id] = img; };
+  img.src = src;
+}
+
 let nextId = 1;
 
 export function makePlayer(team, role, number, homeX, homeY) {
@@ -113,16 +126,54 @@ export function drawPlayer(ctx, p, act, t) {
   ctx.fillRect(-5 + lLeg * 0.55, legY + (beaten ? 4 : 9), 5, 3);
   ctx.fillRect(1 + rLeg * 0.55, legY + (beaten ? 4 : 9), 5, 3);
 
-  // Torso in the kit shirt with its shade side.
+  // Torso in the kit shirt, painted: the flat shirt colour first, then
+  // the team's impasto tile as a pattern over the same shape (a different
+  // crop of the paint on every figure), a darker shade side, and — for the
+  // home side — two painted stripes down the shirt, a white chest band on
+  // the away shirt. A dark painted outline and a sun-side rim light keep
+  // the figure readable against the grass.
   ctx.fillStyle = team.shirt;
   ctx.beginPath();
   ctx.roundRect(-8, -8, 16, 15, 5);
   ctx.fill();
+  const tex = kitTex[team.id];
+  if (tex) {
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = ctx.createPattern(tex, 'repeat');
+    ctx.fill();
+    ctx.restore();
+  }
   ctx.fillStyle = team.shirtShade;
   ctx.fillRect(p.face > 0 ? 2 : -8, -8, 6, 15);
-  // Shorts band.
+  if (team.id === 'home') {
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fillRect(-4.5, -8, 2.6, 15);
+    ctx.fillRect(1.8, -8, 2.6, 15);
+  } else {
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.fillRect(-8, -5, 16, 2.4);
+  }
+  // Painted outline + sun-side rim light.
+  ctx.strokeStyle = 'rgba(20,16,8,0.55)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(-8, -8, 16, 15, 5);
+  ctx.stroke();
+  ctx.strokeStyle = act.sunCore;
+  ctx.globalAlpha = 0.85;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  const rimX = act.sunX < 640 ? -8 : 8;
+  ctx.moveTo(rimX, -7);
+  ctx.lineTo(rimX, 6);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  // Shorts band, with a painted light stroke across it.
   ctx.fillStyle = team.shorts;
   ctx.fillRect(-8, 4, 16, 4.6);
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.fillRect(-8, 4, 16, 1.2);
 
   // Arms: down while running (pumping), up when celebrating, wide when diving.
   ctx.strokeStyle = team.shirt;
@@ -147,7 +198,8 @@ export function drawPlayer(ctx, p, act, t) {
   }
   ctx.stroke();
 
-  // Head.
+  // Head, painted: skin, hair cap, a dark painted outline and a small
+  // sun-side highlight so the face is not a flat disc.
   ctx.fillStyle = p.skin;
   ctx.beginPath();
   ctx.arc(0, -13.5, 5.6, 0, Math.PI * 2);
@@ -155,6 +207,15 @@ export function drawPlayer(ctx, p, act, t) {
   ctx.fillStyle = 'rgba(30,20,10,0.85)';
   ctx.beginPath();
   ctx.arc(0, -16.4, 5.2, Math.PI, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(20,16,8,0.45)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.arc(0, -13.5, 5.6, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,240,200,0.7)';
+  ctx.beginPath();
+  ctx.arc(act.sunX < 640 ? -2.6 : 2.6, -15.6, 1.3, 0, Math.PI * 2);
   ctx.fill();
 
   // Kit number on the back.
